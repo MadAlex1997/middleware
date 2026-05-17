@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d mydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      # Public URL (used in tokens and browser redirects)
+      KC_HOSTNAME_URL: http://localhost:8080
+      # Backchannel URL (used for internal service-to-service calls)
+      KC_HOSTNAME_BACKCHANNEL_URL: http://keycloak:8080
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && timeout 2 cat <&3 | grep -q '\"status\": \"UP\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Browser-facing Keycloak URL (auth redirects, logout)
+      KEYCLOAK_URL: http://localhost:8080
+      # Internal Docker network URL (JWKS fetch, token exchange)
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      KEYCLOAK_REALM: myrealm
+      KEYCLOAK_CLIENT_ID: myapp
+      KEYCLOAK_CLIENT_SECRET: change-me
+      APP_BASE_URL: http://localhost:8000
+      DATABASE_URL: postgresql://user:password@postgres/mydb
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy

@@ -1,0 +1,14 @@
+[project]
+name = "middleware"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard-no-cloud]>=0.136.1",
+    "uvicorn[standard]>=0.34.0",
+    "python-multipart>=0.0.20",
+    "asyncpg>=0.30.0",
+    "httpx>=0.28.0",
+    "python-jose[cryptography]>=3.3.0",
+]

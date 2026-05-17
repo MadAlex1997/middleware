@@ -1,0 +1,51 @@
+{
+  "realm": "myrealm",
+  "displayName": "My Realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "clientId": "myapp",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "secret": "change-me",
+      "redirectUris": ["http://localhost:8000/*"],
+      "webOrigins": ["http://localhost:8000"],
+      "protocol": "openid-connect",
+      "attributes": {
+        "access.token.lifespan": "300"
+      }
+    }
+  ],
+  "roles": {
+    "realm": [
+      {"name": "admin",     "composite": false, "clientRole": false},
+      {"name": "editor",    "composite": false, "clientRole": false},
+      {"name": "superuser", "composite": false, "clientRole": false}
+    ]
+  },
+  "users": [
+    {
+      "username": "editor",
+      "email": "editor@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{"type": "password", "value": "editor", "temporary": false}],
+      "realmRoles": ["editor"]
+    },
+    {
+      "username": "poweradmin",
+      "email": "poweradmin@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{"type": "password", "value": "admin123", "temporary": false}],
+      "realmRoles": ["admin", "superuser"]
+    }
+  ]
+}
